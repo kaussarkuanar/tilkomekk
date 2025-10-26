@@ -1,0 +1,1877 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TilKomek - Your AI English Buddy</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #4DA6FF 0%, #87CEEB 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(77, 166, 255, 0.2);
+        }
+        
+        .floating-animation {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #4DA6FF, #87CEEB);
+            animation: progress 2s ease-in-out;
+        }
+        
+        @keyframes progress {
+            from { width: 0%; }
+        }
+        
+        .bubble {
+            animation: bubble 0.3s ease-out;
+        }
+        
+        @keyframes bubble {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .confetti {
+            animation: confetti 0.6s ease-out;
+        }
+        
+        @keyframes confetti {
+            0% { transform: scale(0) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+            100% { transform: scale(1) rotate(360deg); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full bg-gray-50">
+  <div id="app" class="h-full min-h-full flex flex-col"><!-- Loading Screen -->
+   <div id="loading-screen" class="fixed inset-0 gradient-bg flex items-center justify-center z-50">
+    <div class="text-center text-white">
+     <div class="floating-animation mb-4">
+      <div class="w-20 h-20 mx-auto bg-white rounded-full flex items-center justify-center"><span class="text-3xl">📚</span>
+      </div>
+     </div>
+     <h1 class="text-2xl font-bold mb-2">TilKomek</h1>
+     <p class="text-lg opacity-90">Your AI English Buddy</p>
+     <div class="mt-6 w-48 h-2 bg-white bg-opacity-30 rounded-full mx-auto">
+      <div class="progress-bar h-full rounded-full" style="width: 100%;"></div>
+     </div>
+    </div>
+   </div><!-- Language Selection Screen -->
+   <div id="language-screen" class="hidden h-full gradient-bg flex flex-col items-center justify-center p-6">
+    <div class="text-center text-white mb-8">
+     <div class="floating-animation mb-6">
+      <div class="w-24 h-24 mx-auto bg-white rounded-full flex items-center justify-center"><span class="text-4xl">🎧</span>
+      </div>
+     </div>
+     <h1 id="app-title" class="text-3xl font-bold mb-2">TilKomek</h1>
+     <p id="welcome-message" class="text-xl opacity-90">Your AI English Buddy</p>
+    </div>
+    <div class="w-full max-w-sm space-y-4"><button onclick="selectLanguage('kz')" class="w-full bg-white text-gray-800 py-4 px-6 rounded-xl font-semibold text-lg card-hover flex items-center justify-center space-x-3"> <span class="text-2xl">🇰🇿</span> <span>Қазақша</span> </button> <button onclick="selectLanguage('ru')" class="w-full bg-white text-gray-800 py-4 px-6 rounded-xl font-semibold text-lg card-hover flex items-center justify-center space-x-3"> <span class="text-2xl">🇷🇺</span> <span>Русский</span> </button> <button onclick="selectLanguage('en')" class="w-full bg-white text-gray-800 py-4 px-6 rounded-xl font-semibold text-lg card-hover flex items-center justify-center space-x-3"> <span class="text-2xl">🇬🇧</span> <span>English</span> </button>
+    </div>
+   </div><!-- Registration Screen -->
+   <div id="registration-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white text-center">
+     <h2 class="text-2xl font-bold">Welcome to TilKomek!</h2>
+     <p class="opacity-90">Let's set up your profile</p>
+    </div>
+    <div class="flex-1 p-6">
+     <form id="registration-form" class="space-y-4">
+      <div><label class="block text-gray-700 font-medium mb-2">First Name</label> <input type="text" id="firstName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent" placeholder="Enter your first name" required>
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">Last Name</label> <input type="text" id="lastName" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent" placeholder="Enter your last name" required>
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">Username</label> <input type="text" id="username" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent" placeholder="Choose a username" required>
+      </div>
+      <div><label class="block text-gray-700 font-medium mb-2">English Level</label> <select id="englishLevel" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"> <option value="">Select your level</option> <option value="A1">A1 - Beginner</option> <option value="A2">A2 - Elementary</option> <option value="B1">B1 - Intermediate</option> <option value="B2">B2 - Upper-Intermediate</option> <option value="C1">C1 - Advanced</option> <option value="C2">C2 - Proficient</option> </select>
+      </div><button type="button" onclick="showLevelTest()" class="w-full bg-gray-100 text-gray-700 py-3 px-4 rounded-lg font-medium"> Don't know your level? Take a quick test </button> <button type="submit" class="w-full bg-blue-500 text-white py-3 px-4 rounded-lg font-semibold hover:bg-blue-600 transition-colors"> Create Profile </button>
+     </form>
+    </div>
+   </div><!-- Level Test Screen -->
+   <div id="level-test-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white text-center">
+     <h2 class="text-2xl font-bold">Level Assessment</h2>
+     <p class="opacity-90">Answer 5 quick questions</p>
+     <div class="mt-4">
+      <div class="w-full bg-white bg-opacity-30 rounded-full h-2">
+       <div id="test-progress" class="bg-white h-2 rounded-full transition-all duration-300" style="width: 20%;"></div>
+      </div>
+      <p class="mt-2 text-sm">Question <span id="current-question">1</span> of 5</p>
+     </div>
+    </div>
+    <div class="flex-1 p-6">
+     <div id="test-question" class="mb-6">
+      <h3 class="text-lg font-semibold mb-4">Choose the correct answer:</h3>
+      <p class="text-gray-700 mb-4">I _____ to school every day.</p>
+     </div>
+     <div id="test-options" class="space-y-3"><button onclick="selectTestAnswer('go')" class="w-full p-4 text-left border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-colors"> A) go </button> <button onclick="selectTestAnswer('goes')" class="w-full p-4 text-left border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-colors"> B) goes </button> <button onclick="selectTestAnswer('going')" class="w-full p-4 text-left border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-colors"> C) going </button> <button onclick="selectTestAnswer('went')" class="w-full p-4 text-left border border-gray-300 rounded-lg hover:bg-blue-50 hover:border-blue-400 transition-colors"> D) went </button>
+     </div>
+    </div>
+   </div><!-- Dashboard Screen -->
+   <div id="dashboard-screen" class="hidden h-full bg-gray-50 flex flex-col"><!-- Header -->
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center justify-between mb-4">
+      <div>
+       <h2 id="user-greeting" class="text-xl font-bold">Hi, User!</h2>
+       <p class="opacity-90">Ready to learn today?</p>
+      </div><button onclick="showSettings()" class="p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">⚙️</span> </button>
+     </div><!-- Progress Stats -->
+     <div class="bg-white bg-opacity-20 rounded-lg p-4">
+      <div class="flex justify-between items-center mb-2"><span class="text-sm">Level: <span id="user-level">A2</span></span> <span class="text-sm"><span id="user-xp">150</span> XP</span>
+      </div>
+      <div class="w-full bg-white bg-opacity-30 rounded-full h-2 mb-2">
+       <div class="bg-white h-2 rounded-full" style="width: 60%;"></div>
+      </div>
+      <div class="flex justify-between text-xs"><span>🔥 <span id="user-streak">5</span> day streak</span> <span>📚 <span id="user-words">47</span> words learned</span>
+      </div>
+     </div>
+    </div><!-- Main Menu Cards -->
+    <div class="flex-1 p-6">
+     <div class="grid grid-cols-2 gap-4">
+      <div onclick="showChatBot()" class="bg-white rounded-xl p-4 card-hover cursor-pointer">
+       <div class="text-3xl mb-2">
+        💬
+       </div>
+       <h3 class="font-semibold text-gray-800">AI ChatBot</h3>
+       <p class="text-sm text-gray-600">Practice conversations</p>
+      </div>
+      <div onclick="showVocabulary()" class="bg-white rounded-xl p-4 card-hover cursor-pointer">
+       <div class="text-3xl mb-2">
+        🎯
+       </div>
+       <h3 class="font-semibold text-gray-800">Vocabulary</h3>
+       <p class="text-sm text-gray-600">Learn new words</p>
+      </div>
+      <div onclick="showResources()" class="bg-white rounded-xl p-4 card-hover cursor-pointer">
+       <div class="text-3xl mb-2">
+        📚
+       </div>
+       <h3 class="font-semibold text-gray-800">Resources</h3>
+       <p class="text-sm text-gray-600">Study materials</p>
+      </div>
+      <div onclick="showMotivation()" class="bg-white rounded-xl p-4 card-hover cursor-pointer">
+       <div class="text-3xl mb-2">
+        🌟
+       </div>
+       <h3 class="font-semibold text-gray-800">Motivation</h3>
+       <p class="text-sm text-gray-600">Success stories</p>
+      </div>
+     </div>
+    </div><!-- Bottom Navigation -->
+    <div class="bg-white border-t border-gray-200 px-6 py-3">
+     <div class="flex justify-around"><button onclick="showDashboard()" class="flex flex-col items-center p-2 text-blue-500"> <span class="text-xl">🏠</span> <span class="text-xs">Home</span> </button> <button onclick="showChatBot()" class="flex flex-col items-center p-2 text-gray-400"> <span class="text-xl">💬</span> <span class="text-xs">Chat</span> </button> <button onclick="showProfile()" class="flex flex-col items-center p-2 text-gray-400"> <span class="text-xl">👤</span> <span class="text-xs">Profile</span> </button> <button onclick="showSettings()" class="flex flex-col items-center p-2 text-gray-400"> <span class="text-xl">⚙️</span> <span class="text-xs">Settings</span> </button>
+     </div>
+    </div>
+   </div><!-- ChatBot Screen -->
+   <div id="chatbot-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">AI ChatBot</h2>
+       <p class="opacity-90">Choose a conversation topic</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6 overflow-y-auto">
+     <div id="chat-topics" class="space-y-4">
+      <div onclick="startChat('school')" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">🏫</span>
+        <div>
+         <h3 class="font-semibold">At School</h3>
+         <p class="text-sm text-gray-600">Talk about classes, homework, and school life</p>
+        </div>
+       </div>
+      </div>
+      <div onclick="startChat('shop')" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">🛍️</span>
+        <div>
+         <h3 class="font-semibold">At the Shop</h3>
+         <p class="text-sm text-gray-600">Practice shopping conversations</p>
+        </div>
+       </div>
+      </div>
+      <div onclick="startChat('airport')" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">✈️</span>
+        <div>
+         <h3 class="font-semibold">At the Airport</h3>
+         <p class="text-sm text-gray-600">Travel and airport situations</p>
+        </div>
+       </div>
+      </div>
+      <div onclick="startChat('friends')" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">👥</span>
+        <div>
+         <h3 class="font-semibold">Making Friends</h3>
+         <p class="text-sm text-gray-600">Social conversations and introductions</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Chat Interface (hidden initially) -->
+     <div id="chat-interface" class="hidden">
+      <div id="chat-messages" class="space-y-4 mb-4 max-h-96 overflow-y-auto"><!-- Messages will be added here -->
+      </div>
+      <div class="flex space-x-2"><input type="text" id="chat-input" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400" placeholder="Type your response..."> <button onclick="sendMessage()" class="bg-blue-500 text-white px-4 py-3 rounded-lg hover:bg-blue-600"> <span>📤</span> </button>
+      </div>
+      <div class="flex space-x-2 mt-3"><button onclick="getHint()" class="bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm">💡 Hint</button> <button onclick="nextQuestion()" class="bg-blue-100 text-blue-700 px-4 py-2 rounded-lg text-sm">⏭️ Next</button> <button onclick="endChat()" class="bg-red-100 text-red-700 px-4 py-2 rounded-lg text-sm">🔚 End</button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Vocabulary Screen -->
+   <div id="vocabulary-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">Vocabulary Trainer</h2>
+       <p class="opacity-90">Learn and practice new words</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6">
+     <div class="grid grid-cols-1 gap-4">
+      <div onclick="startFlashcards()" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">🃏</span>
+        <div>
+         <h3 class="font-semibold">Flashcards</h3>
+         <p class="text-sm text-gray-600">Review words with flashcards</p>
+        </div>
+       </div>
+      </div>
+      <div onclick="startMatching()" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">🔗</span>
+        <div>
+         <h3 class="font-semibold">Matching Game</h3>
+         <p class="text-sm text-gray-600">Match words with translations</p>
+        </div>
+       </div>
+      </div>
+      <div onclick="startTyping()" class="bg-white border border-gray-200 rounded-xl p-4 card-hover cursor-pointer">
+       <div class="flex items-center"><span class="text-2xl mr-3">⌨️</span>
+        <div>
+         <h3 class="font-semibold">Typing Practice</h3>
+         <p class="text-sm text-gray-600">Type the correct word</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- Game Interface (hidden initially) -->
+     <div id="vocab-game" class="hidden mt-6">
+      <div id="game-content" class="text-center"><!-- Game content will be loaded here -->
+      </div>
+     </div>
+    </div>
+   </div><!-- Resources Screen -->
+   <div id="resources-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">Learning Resources</h2>
+       <p class="opacity-90">Best materials for English learning</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6 overflow-y-auto">
+     <div class="space-y-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="flex items-center mb-3"><span class="text-2xl mr-3">📘</span>
+        <h3 class="font-semibold">Textbooks</h3>
+       </div>
+       <div class="space-y-2">
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">English File (Oxford)</h4>
+         <p class="text-sm text-gray-600">Complete course for all levels</p><a href="https://elt.oup.com/catalogue/items/global/adult_courses/english_file/" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Learn More →</a>
+        </div>
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">Cambridge English</h4>
+         <p class="text-sm text-gray-600">Official Cambridge materials</p><a href="https://www.cambridge.org/elt/" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Learn More →</a>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="flex items-center mb-3"><span class="text-2xl mr-3">🎥</span>
+        <h3 class="font-semibold">YouTube Channels</h3>
+       </div>
+       <div class="space-y-2">
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">English with Lucy</h4>
+         <p class="text-sm text-gray-600">British English pronunciation</p><a href="https://www.youtube.com/@EnglishwithLucy" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Watch →</a>
+        </div>
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">BBC Learning English</h4>
+         <p class="text-sm text-gray-600">Official BBC content</p><a href="https://www.youtube.com/@bbclearningenglish" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Watch →</a>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="flex items-center mb-3"><span class="text-2xl mr-3">🧭</span>
+        <h3 class="font-semibold">Local Resources</h3>
+       </div>
+       <div class="space-y-2">
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">British Council Kazakhstan</h4>
+         <p class="text-sm text-gray-600">Courses and IELTS preparation</p><a href="https://www.britishcouncil.kz/" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Visit →</a>
+        </div>
+        <div class="bg-gray-50 p-3 rounded-lg">
+         <h4 class="font-medium">American Corners</h4>
+         <p class="text-sm text-gray-600">Free resources in major cities</p><a href="https://kz.usembassy.gov/education-culture/american-spaces/" target="_blank" rel="noopener noreferrer" class="mt-2 text-blue-500 text-sm font-medium inline-block hover:text-blue-700">Find →</a>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Motivation Screen -->
+   <div id="motivation-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">Motivational Corner</h2>
+       <p class="opacity-90">Success stories and inspiration</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6 overflow-y-auto">
+     <div class="space-y-6">
+      <article class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="mb-4">
+        <div class="w-full h-32 bg-gradient-to-r from-blue-400 to-purple-500 rounded-lg mb-3 flex items-center justify-center"><span class="text-4xl">🎓</span>
+        </div>
+        <h3 class="text-lg font-bold">How a Village Girl Got into Harvard</h3>
+        <p class="text-sm text-gray-600 mb-3">The inspiring story of Assel Amangeldi from rural Kazakhstan</p>
+        <p class="text-sm text-gray-700">From a small village to one of the world's top universities, Assel's journey shows that with determination and English skills, anything is possible...</p>
+       </div>
+       <div class="flex items-center justify-between"><button onclick="readArticle('harvard')" class="text-blue-500 font-medium">Read More →</button> <button onclick="likeArticle(this, 127)" class="text-red-500">❤️ 127</button>
+       </div>
+      </article>
+      <article class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="mb-4">
+        <div class="w-full h-32 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg mb-3 flex items-center justify-center"><span class="text-4xl">👥</span>
+        </div>
+        <h3 class="text-lg font-bold">Starting Your English Club at School</h3>
+        <p class="text-sm text-gray-600 mb-3">A step-by-step guide for students</p>
+        <p class="text-sm text-gray-700">Learn how to organize an English speaking club at your school and create a community of learners...</p>
+       </div>
+       <div class="flex items-center justify-between"><button onclick="readArticle('club')" class="text-blue-500 font-medium">Read More →</button> <button onclick="likeArticle(this, 89)" class="text-red-500">❤️ 89</button>
+       </div>
+      </article>
+      <article class="bg-white border border-gray-200 rounded-xl p-4">
+       <div class="mb-4">
+        <div class="w-full h-32 bg-gradient-to-r from-yellow-400 to-red-500 rounded-lg mb-3 flex items-center justify-center"><span class="text-4xl">📊</span>
+        </div>
+        <h3 class="text-lg font-bold">IELTS 8.0 Self-Study Guide</h3>
+        <p class="text-sm text-gray-600 mb-3">How to prepare for IELTS without expensive courses</p>
+        <p class="text-sm text-gray-700">Discover the strategies and resources that helped Kazakhstani students achieve high IELTS scores...</p>
+       </div>
+       <div class="flex items-center justify-between"><button onclick="readArticle('ielts')" class="text-blue-500 font-medium">Read More →</button> <button onclick="likeArticle(this, 156)" class="text-red-500">❤️ 156</button>
+       </div>
+      </article>
+     </div>
+    </div>
+   </div><!-- Profile Screen -->
+   <div id="profile-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">Profile</h2>
+       <p class="opacity-90">Your learning progress</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6 overflow-y-auto">
+     <div class="text-center mb-6">
+      <div class="w-20 h-20 bg-blue-500 rounded-full mx-auto mb-3 flex items-center justify-center text-white text-2xl font-bold"><span id="profile-initials">U</span>
+      </div>
+      <h3 id="profile-name" class="text-xl font-bold">User Name</h3>
+      <p id="profile-username" class="text-gray-600">@username</p>
+     </div>
+     <div class="space-y-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Statistics</h4>
+       <div class="grid grid-cols-2 gap-4">
+        <div class="text-center">
+         <div class="text-2xl font-bold text-blue-500" id="profile-level">
+          A2
+         </div>
+         <div class="text-sm text-gray-600">
+          Current Level
+         </div>
+        </div>
+        <div class="text-center">
+         <div class="text-2xl font-bold text-green-500" id="profile-xp">
+          150
+         </div>
+         <div class="text-sm text-gray-600">
+          Total XP
+         </div>
+        </div>
+        <div class="text-center">
+         <div class="text-2xl font-bold text-orange-500" id="profile-streak">
+          5
+         </div>
+         <div class="text-sm text-gray-600">
+          Day Streak
+         </div>
+        </div>
+        <div class="text-center">
+         <div class="text-2xl font-bold text-purple-500" id="profile-words">
+          47
+         </div>
+         <div class="text-sm text-gray-600">
+          Words Learned
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Achievements</h4>
+       <div class="grid grid-cols-3 gap-3">
+        <div class="text-center p-3 bg-yellow-50 rounded-lg">
+         <div class="text-2xl mb-1">
+          🏆
+         </div>
+         <div class="text-xs font-medium">
+          First 50 Words
+         </div>
+        </div>
+        <div class="text-center p-3 bg-blue-50 rounded-lg">
+         <div class="text-2xl mb-1">
+          🔥
+         </div>
+         <div class="text-xs font-medium">
+          1 Week Streak
+         </div>
+        </div>
+        <div class="text-center p-3 bg-gray-100 rounded-lg opacity-50">
+         <div class="text-2xl mb-1">
+          ⭐
+         </div>
+         <div class="text-xs font-medium">
+          Chat Master
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Friends</h4>
+       <div class="space-y-3">
+        <div class="flex items-center justify-between">
+         <div class="flex items-center">
+          <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-sm font-bold mr-3">
+           A
+          </div>
+          <div>
+           <div class="font-medium">
+            Aigerim K.
+           </div>
+           <div class="text-xs text-gray-600">
+            Level B1 • 89 words
+           </div>
+          </div>
+         </div>
+         <div class="text-green-500 text-sm">
+          🔥 12
+         </div>
+        </div>
+        <div class="flex items-center justify-between">
+         <div class="flex items-center">
+          <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-sm font-bold mr-3">
+           D
+          </div>
+          <div>
+           <div class="font-medium">
+            Daniyar S.
+           </div>
+           <div class="text-xs text-gray-600">
+            Level A2 • 34 words
+           </div>
+          </div>
+         </div>
+         <div class="text-orange-500 text-sm">
+          🔥 3
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div><!-- Article Reader Screen -->
+   <div id="article-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showMotivation()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 id="article-title" class="text-xl font-bold">Article</h2>
+       <p class="opacity-90">Motivational story</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6 overflow-y-auto">
+     <div id="article-content" class="prose prose-lg max-w-none"><!-- Article content will be loaded here -->
+     </div>
+     <div class="mt-8 pt-6 border-t border-gray-200">
+      <div class="flex items-center justify-between"><button onclick="showMotivation()" class="bg-blue-500 text-white px-6 py-3 rounded-lg hover:bg-blue-600"> ← Back to Articles </button> <button id="article-like-btn" onclick="likeCurrentArticle()" class="bg-red-100 text-red-600 px-4 py-2 rounded-lg hover:bg-red-200"> ❤️ Like </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- Settings Screen -->
+   <div id="settings-screen" class="hidden h-full bg-white flex flex-col">
+    <div class="gradient-bg p-6 text-white">
+     <div class="flex items-center mb-4"><button onclick="showDashboard()" class="mr-4 p-2 bg-white bg-opacity-20 rounded-full"> <span class="text-xl">←</span> </button>
+      <div>
+       <h2 class="text-xl font-bold">Settings</h2>
+       <p class="opacity-90">Customize your experience</p>
+      </div>
+     </div>
+    </div>
+    <div class="flex-1 p-6">
+     <div class="space-y-4">
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Appearance</h4>
+       <div class="flex items-center justify-between"><span>Dark Mode</span> <button id="theme-toggle" onclick="toggleTheme()" class="w-12 h-6 bg-gray-300 rounded-full relative transition-colors">
+         <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform"></div></button>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Language</h4><select id="language-select" onchange="changeLanguage()" class="w-full p-3 border border-gray-300 rounded-lg"> <option value="en">English 🇬🇧</option> <option value="ru">Русский 🇷🇺</option> <option value="kz">Қазақша 🇰🇿</option> </select>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3">Notifications</h4>
+       <div class="space-y-3">
+        <div class="flex items-center justify-between"><span>Daily Reminders</span> <button class="w-12 h-6 bg-blue-500 rounded-full relative">
+          <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></div></button>
+        </div>
+        <div class="flex items-center justify-between"><span>Achievement Alerts</span> <button class="w-12 h-6 bg-blue-500 rounded-full relative">
+          <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 right-0.5"></div></button>
+        </div>
+       </div>
+      </div>
+      <div class="bg-white border border-gray-200 rounded-xl p-4">
+       <h4 class="font-semibold mb-3 text-red-600">Data Management</h4><button onclick="clearAllData()" class="w-full bg-red-500 text-white py-3 px-4 rounded-lg font-medium hover:bg-red-600"> Clear All Data </button>
+       <p class="text-xs text-gray-600 mt-2">This will delete all your progress and cannot be undone.</p>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Global variables
+        let currentUser = null;
+        let currentLanguage = 'en';
+        let currentTheme = 'light';
+        let testQuestionIndex = 0;
+        let testScore = 0;
+        let currentChatTopic = null;
+        let chatMessages = [];
+        let currentArticle = null;
+        let vocabularyWords = [
+            { word: 'Hello', translation: 'Сәлем', example: 'Hello, how are you?' },
+            { word: 'Thank you', translation: 'Рахмет', example: 'Thank you for your help.' },
+            { word: 'School', translation: 'Мектеп', example: 'I go to school every day.' },
+            { word: 'Friend', translation: 'Дос', example: 'She is my best friend.' },
+            { word: 'Book', translation: 'Кітап', example: 'I love reading books.' }
+        ];
+
+        // Translations
+        const translations = {
+            en: {
+                appTitle: "TilKomek",
+                welcomeMessage: "Your AI English Buddy",
+                welcomeToTilkomek: "Welcome to TilKomek!",
+                setupProfile: "Let's set up your profile",
+                firstName: "First Name",
+                lastName: "Last Name",
+                username: "Username",
+                englishLevel: "English Level",
+                selectLevel: "Select your level",
+                dontKnowLevel: "Don't know your level? Take a quick test",
+                createProfile: "Create Profile",
+                levelAssessment: "Level Assessment",
+                answer5Questions: "Answer 5 quick questions",
+                chooseCorrect: "Choose the correct answer:",
+                hiUser: "Hi, User!",
+                readyToLearn: "Ready to learn today?",
+                aiChatBot: "AI ChatBot",
+                practiceConversations: "Practice conversations",
+                vocabulary: "Vocabulary",
+                learnNewWords: "Learn new words",
+                resources: "Resources",
+                studyMaterials: "Study materials",
+                motivation: "Motivation",
+                successStories: "Success stories",
+                home: "Home",
+                chat: "Chat",
+                profile: "Profile",
+                settings: "Settings",
+                motivationalCorner: "Motivational Corner",
+                inspiration: "Success stories and inspiration",
+                learningResources: "Learning Resources",
+                bestMaterials: "Best materials for English learning",
+                vocabularyTrainer: "Vocabulary Trainer",
+                learnPractice: "Learn and practice new words",
+                yourProgress: "Your learning progress",
+                customize: "Customize your experience",
+                appearance: "Appearance",
+                darkMode: "Dark Mode",
+                language: "Language",
+                notifications: "Notifications",
+                dailyReminders: "Daily Reminders",
+                achievementAlerts: "Achievement Alerts",
+                dataManagement: "Data Management",
+                clearAllData: "Clear All Data",
+                deleteWarning: "This will delete all your progress and cannot be undone.",
+                statistics: "Statistics",
+                currentLevel: "Current Level",
+                totalXP: "Total XP",
+                dayStreak: "Day Streak",
+                wordsLearned: "Words Learned",
+                achievements: "Achievements",
+                friends: "Friends",
+                backToArticles: "Back to Articles",
+                like: "Like"
+            },
+            kz: {
+                appTitle: "TilKomek",
+                welcomeMessage: "Сіздің AI ағылшын досыңыз",
+                welcomeToTilkomek: "TilKomek-ке қош келдіңіз!",
+                setupProfile: "Профиліңізді орнатайық",
+                firstName: "Аты",
+                lastName: "Тегі",
+                username: "Пайдаланушы аты",
+                englishLevel: "Ағылшын тілі деңгейі",
+                selectLevel: "Деңгейіңізді таңдаңыз",
+                dontKnowLevel: "Деңгейіңізді білмейсіз бе? Жылдам тест тапсырыңыз",
+                createProfile: "Профиль жасау",
+                levelAssessment: "Деңгей бағалауы",
+                answer5Questions: "5 жылдам сұраққа жауап беріңіз",
+                chooseCorrect: "Дұрыс жауапты таңдаңыз:",
+                hiUser: "Сәлем, Пайдаланушы!",
+                readyToLearn: "Бүгін үйренуге дайынсыз ба?",
+                aiChatBot: "AI Чат-Бот",
+                practiceConversations: "Сөйлесу дағдыларын жаттықтыру",
+                vocabulary: "Сөздік",
+                learnNewWords: "Жаңа сөздерді үйрену",
+                resources: "Ресурстар",
+                studyMaterials: "Оқу материалдары",
+                motivation: "Мотивация",
+                successStories: "Табыс тарихтары",
+                home: "Басты бет",
+                chat: "Чат",
+                profile: "Профиль",
+                settings: "Баптаулар",
+                motivationalCorner: "Мотивациялық бұрыш",
+                inspiration: "Табыс тарихтары мен шабыт",
+                learningResources: "Оқу ресурстары",
+                bestMaterials: "Ағылшын тілін үйренуге арналған ең жақсы материалдар",
+                vocabularyTrainer: "Сөздік жаттықтырғышы",
+                learnPractice: "Жаңа сөздерді үйреніп жаттықтырыңыз",
+                yourProgress: "Сіздің оқу прогресіңіз",
+                customize: "Тәжірибеңізді теңшеңіз",
+                appearance: "Сыртқы түрі",
+                darkMode: "Қараңғы режим",
+                language: "Тіл",
+                notifications: "Хабарландырулар",
+                dailyReminders: "Күнделікті еске салулар",
+                achievementAlerts: "Жетістік хабарландырулары",
+                dataManagement: "Деректерді басқару",
+                clearAllData: "Барлық деректерді өшіру",
+                deleteWarning: "Бұл сіздің барлық прогресіңізді өшіреді және қайтарылмайды.",
+                statistics: "Статистика",
+                currentLevel: "Ағымдағы деңгей",
+                totalXP: "Жалпы XP",
+                dayStreak: "Күн қатары",
+                wordsLearned: "Үйренген сөздер",
+                achievements: "Жетістіктер",
+                friends: "Достар",
+                backToArticles: "Мақалаларға қайту",
+                like: "Ұнату"
+            },
+            ru: {
+                appTitle: "TilKomek",
+                welcomeMessage: "Ваш AI помощник по английскому",
+                welcomeToTilkomek: "Добро пожаловать в TilKomek!",
+                setupProfile: "Давайте настроим ваш профиль",
+                firstName: "Имя",
+                lastName: "Фамилия",
+                username: "Имя пользователя",
+                englishLevel: "Уровень английского",
+                selectLevel: "Выберите ваш уровень",
+                dontKnowLevel: "Не знаете свой уровень? Пройдите быстрый тест",
+                createProfile: "Создать профиль",
+                levelAssessment: "Оценка уровня",
+                answer5Questions: "Ответьте на 5 быстрых вопросов",
+                chooseCorrect: "Выберите правильный ответ:",
+                hiUser: "Привет, Пользователь!",
+                readyToLearn: "Готовы учиться сегодня?",
+                aiChatBot: "AI Чат-Бот",
+                practiceConversations: "Практика разговоров",
+                vocabulary: "Словарь",
+                learnNewWords: "Изучение новых слов",
+                resources: "Ресурсы",
+                studyMaterials: "Учебные материалы",
+                motivation: "Мотивация",
+                successStories: "Истории успеха",
+                home: "Главная",
+                chat: "Чат",
+                profile: "Профиль",
+                settings: "Настройки",
+                motivationalCorner: "Мотивационный уголок",
+                inspiration: "Истории успеха и вдохновение",
+                learningResources: "Учебные ресурсы",
+                bestMaterials: "Лучшие материалы для изучения английского",
+                vocabularyTrainer: "Тренажер словаря",
+                learnPractice: "Изучайте и практикуйте новые слова",
+                yourProgress: "Ваш прогресс в обучении",
+                customize: "Настройте ваш опыт",
+                appearance: "Внешний вид",
+                darkMode: "Темный режим",
+                language: "Язык",
+                notifications: "Уведомления",
+                dailyReminders: "Ежедневные напоминания",
+                achievementAlerts: "Уведомления о достижениях",
+                dataManagement: "Управление данными",
+                clearAllData: "Очистить все данные",
+                deleteWarning: "Это удалит весь ваш прогресс и не может быть отменено.",
+                statistics: "Статистика",
+                currentLevel: "Текущий уровень",
+                totalXP: "Общий XP",
+                dayStreak: "Дней подряд",
+                wordsLearned: "Изучено слов",
+                achievements: "Достижения",
+                friends: "Друзья",
+                backToArticles: "Назад к статьям",
+                like: "Нравится"
+            }
+        };
+
+        // Articles database
+        const articles = {
+            harvard: {
+                title: "How a Village Girl Got into Harvard",
+                subtitle: "The inspiring story of Assel Amangeldi from rural Kazakhstan",
+                content: `
+                    <div class="mb-6">
+                        <div class="w-full h-48 bg-gradient-to-r from-blue-400 to-purple-500 rounded-lg mb-4 flex items-center justify-center">
+                            <span class="text-6xl">🎓</span>
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-2xl font-bold mb-4">From Shymkent to Harvard: An Incredible Journey</h1>
+                    
+                    <p class="mb-4">Assel Amangeldi's story begins in a small village near Shymkent, Kazakhstan. Growing up in a family where higher education seemed like a distant dream, Assel discovered her passion for learning English at the age of 12.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">The Beginning</h2>
+                    <p class="mb-4">"I remember watching American movies with subtitles and trying to repeat every word," Assel recalls. "My parents thought I was crazy, but I knew English would be my ticket to a better future."</p>
+                    
+                    <p class="mb-4">With no English teachers in her village school, Assel taught herself using old textbooks and YouTube videos. She practiced speaking English with her reflection in the mirror for hours every day.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">The Breakthrough</h2>
+                    <p class="mb-4">At 16, Assel scored 8.5 on IELTS - a remarkable achievement for someone who had never taken formal English classes. This opened doors to international scholarship programs.</p>
+                    
+                    <p class="mb-4">"The key was consistency," she explains. "I studied English for at least 3 hours every day, even when I was tired or discouraged. I made English a part of my daily life."</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Harvard Application</h2>
+                    <p class="mb-4">Applying to Harvard seemed impossible, but Assel's English skills allowed her to write compelling essays and participate in international competitions. Her story of overcoming challenges in rural Kazakhstan caught the attention of admissions officers.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Advice for Kazakhstani Students</h2>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">Start with basic conversations - talk to yourself in English</li>
+                        <li class="mb-2">Use technology - YouTube, apps, and online courses are your friends</li>
+                        <li class="mb-2">Don't be afraid to make mistakes - they're part of learning</li>
+                        <li class="mb-2">Find your motivation - mine was changing my family's future</li>
+                        <li class="mb-2">Practice every single day, even if it's just 30 minutes</li>
+                    </ul>
+                    
+                    <p class="mb-4 font-semibold">"If a girl from a small Kazakhstani village can make it to Harvard, so can you. Your English skills are your passport to the world."</p>
+                    
+                    <div class="bg-blue-50 p-4 rounded-lg mt-6">
+                        <p class="text-sm text-blue-800"><strong>Update:</strong> Assel graduated from Harvard in 2023 and now works at a tech company in Silicon Valley. She regularly mentors Kazakhstani students applying to international universities.</p>
+                    </div>
+                `,
+                likes: 127
+            },
+            club: {
+                title: "Starting Your English Club at School",
+                subtitle: "A step-by-step guide for students",
+                content: `
+                    <div class="mb-6">
+                        <div class="w-full h-48 bg-gradient-to-r from-green-400 to-blue-500 rounded-lg mb-4 flex items-center justify-center">
+                            <span class="text-6xl">👥</span>
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-2xl font-bold mb-4">Building Your School's English Community</h1>
+                    
+                    <p class="mb-4">Starting an English club at your school is one of the best ways to practice the language with peers and create a supportive learning environment. Here's how students across Kazakhstan have successfully launched their own clubs.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Step 1: Get Permission</h2>
+                    <p class="mb-4">Talk to your English teacher or school administration. Explain your goals and how the club will benefit students. Most schools are supportive of student-led initiatives.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Step 2: Find Your Core Team</h2>
+                    <p class="mb-4">Start with 3-5 enthusiastic students who share your passion for English. These will be your co-organizers and help spread the word.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Step 3: Plan Your Activities</h2>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2"><strong>Conversation Circles:</strong> Weekly discussions on interesting topics</li>
+                        <li class="mb-2"><strong>Movie Nights:</strong> Watch English films with discussions afterward</li>
+                        <li class="mb-2"><strong>Debate Sessions:</strong> Practice arguing different viewpoints in English</li>
+                        <li class="mb-2"><strong>Presentation Days:</strong> Members present on topics they're passionate about</li>
+                        <li class="mb-2"><strong>Game Days:</strong> English word games, charades, and trivia</li>
+                    </ul>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Step 4: Create a Schedule</h2>
+                    <p class="mb-4">Meet regularly - weekly or bi-weekly works best. Consistency is key to building a strong community.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Success Story: Almaty School #25</h2>
+                    <p class="mb-4">Arman, a 10th grader, started an English club with just 4 friends. Within a year, they had 30 active members and were organizing inter-school English competitions.</p>
+                    
+                    <p class="mb-4">"The club changed everything for us," Arman says. "We went from being afraid to speak English to confidently presenting in front of large audiences."</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Tips for Success</h2>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">Create a welcoming environment for all skill levels</li>
+                        <li class="mb-2">Rotate leadership roles to give everyone experience</li>
+                        <li class="mb-2">Invite guest speakers (exchange students, English teachers)</li>
+                        <li class="mb-2">Document your activities with photos and videos</li>
+                        <li class="mb-2">Celebrate achievements and progress</li>
+                    </ul>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg mt-6">
+                        <p class="text-sm text-green-800"><strong>Pro Tip:</strong> Connect with English clubs from other schools in your city. Organize joint events and competitions to expand your network!</p>
+                    </div>
+                `,
+                likes: 89
+            },
+            ielts: {
+                title: "IELTS 8.0 Self-Study Guide",
+                subtitle: "How to prepare for IELTS without expensive courses",
+                content: `
+                    <div class="mb-6">
+                        <div class="w-full h-48 bg-gradient-to-r from-yellow-400 to-red-500 rounded-lg mb-4 flex items-center justify-center">
+                            <span class="text-6xl">📊</span>
+                        </div>
+                    </div>
+                    
+                    <h1 class="text-2xl font-bold mb-4">Achieving IELTS 8.0: A Self-Study Success Story</h1>
+                    
+                    <p class="mb-4">Achieving a high IELTS score doesn't require expensive courses. With the right strategy and dedication, you can reach your target score studying on your own. Here's how Kazakhstani students have done it.</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">The 3-Month Study Plan</h2>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Month 1: Foundation Building</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">Take a practice test to identify weak areas</li>
+                        <li class="mb-2">Study IELTS format and question types</li>
+                        <li class="mb-2">Build vocabulary using IELTS word lists</li>
+                        <li class="mb-2">Practice basic grammar structures</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Month 2: Skill Development</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">Focus on your weakest section</li>
+                        <li class="mb-2">Practice writing Task 1 and Task 2 daily</li>
+                        <li class="mb-2">Listen to English podcasts and news</li>
+                        <li class="mb-2">Read academic articles and practice questions</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Month 3: Test Preparation</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">Take full practice tests weekly</li>
+                        <li class="mb-2">Time yourself strictly</li>
+                        <li class="mb-2">Review and analyze mistakes</li>
+                        <li class="mb-2">Practice speaking with native speakers online</li>
+                    </ul>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Free Resources That Work</h2>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Listening</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">BBC Learning English</li>
+                        <li class="mb-2">IELTS Liz YouTube channel</li>
+                        <li class="mb-2">Cambridge IELTS practice tests</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Reading</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">The Guardian (Science and Technology sections)</li>
+                        <li class="mb-2">National Geographic articles</li>
+                        <li class="mb-2">Academic journals on topics you enjoy</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Writing</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">IELTS Simon blog</li>
+                        <li class="mb-2">Write daily and get feedback online</li>
+                        <li class="mb-2">Study high-scoring sample essays</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-semibold mb-2">Speaking</h3>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2">HelloTalk app for language exchange</li>
+                        <li class="mb-2">Record yourself answering practice questions</li>
+                        <li class="mb-2">Join online English conversation groups</li>
+                    </ul>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Success Story: Daniya from Astana</h2>
+                    <p class="mb-4">Daniya needed IELTS 7.5 for her university application but could only afford self-study. She followed this plan religiously and achieved 8.0 overall (L: 8.5, R: 8.0, W: 7.5, S: 8.0).</p>
+                    
+                    <p class="mb-4">"The key was treating IELTS preparation like a part-time job," she says. "I studied 3 hours every day, tracked my progress, and never missed a day."</p>
+                    
+                    <h2 class="text-xl font-semibold mb-3">Daily Study Schedule</h2>
+                    <ul class="list-disc pl-6 mb-4">
+                        <li class="mb-2"><strong>Morning (1 hour):</strong> Vocabulary and grammar</li>
+                        <li class="mb-2"><strong>Afternoon (1 hour):</strong> Reading practice</li>
+                        <li class="mb-2"><strong>Evening (1 hour):</strong> Listening and speaking</li>
+                        <li class="mb-2"><strong>Weekend:</strong> Full practice tests and writing</li>
+                    </ul>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg mt-6">
+                        <p class="text-sm text-yellow-800"><strong>Remember:</strong> IELTS success comes from consistent practice, not expensive courses. Believe in yourself and stick to your plan!</p>
+                    </div>
+                `,
+                likes: 156
+            }
+        };
+
+        // Test questions
+        const testQuestions = [
+            {
+                question: "I _____ to school every day.",
+                options: ["go", "goes", "going", "went"],
+                correct: "go"
+            },
+            {
+                question: "She _____ English very well.",
+                options: ["speak", "speaks", "speaking", "spoke"],
+                correct: "speaks"
+            },
+            {
+                question: "What _____ you doing right now?",
+                options: ["is", "are", "am", "be"],
+                correct: "are"
+            },
+            {
+                question: "I have _____ finished my homework.",
+                options: ["already", "yet", "still", "never"],
+                correct: "already"
+            },
+            {
+                question: "If I _____ rich, I would travel the world.",
+                options: ["am", "was", "were", "be"],
+                correct: "were"
+            }
+        ];
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                // Update UI with user data
+                if (data.length > 0) {
+                    const userData = data.find(item => item.type === 'user');
+                    if (userData) {
+                        currentUser = userData;
+                        updateUserInterface();
+                    }
+                }
+            }
+        };
+
+        // Element SDK configuration
+        const defaultConfig = {
+            app_title: "TilKomek",
+            welcome_message: "Your AI English Buddy",
+            primary_color: "#4DA6FF"
+        };
+
+        // Initialize app
+        async function initApp() {
+            // Initialize Telegram WebApp
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.ready();
+                window.Telegram.WebApp.expand();
+            }
+
+            // Initialize Data SDK
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            // Initialize Element SDK
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        // Update UI based on config changes
+                        const titleElements = document.querySelectorAll('#app-title');
+                        titleElements.forEach(el => {
+                            el.textContent = config.app_title || defaultConfig.app_title;
+                        });
+
+                        const messageElements = document.querySelectorAll('#welcome-message');
+                        messageElements.forEach(el => {
+                            el.textContent = config.welcome_message || defaultConfig.welcome_message;
+                        });
+
+                        // Update primary color
+                        const primaryColor = config.primary_color || defaultConfig.primary_color;
+                        document.documentElement.style.setProperty('--primary-color', primaryColor);
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [{
+                            get: () => config.primary_color || defaultConfig.primary_color,
+                            set: (value) => {
+                                config.primary_color = value;
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        }],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["app_title", config.app_title || defaultConfig.app_title],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                        ["primary_color", config.primary_color || defaultConfig.primary_color]
+                    ])
+                });
+            }
+
+            // Load saved data
+            loadUserData();
+
+            // Update language if already set
+            if (currentLanguage) {
+                updateLanguage();
+            }
+
+            // Show loading screen, then language selection
+            setTimeout(() => {
+                hideScreen('loading-screen');
+                if (currentUser) {
+                    showDashboard();
+                } else {
+                    showScreen('language-screen');
+                }
+            }, 2000);
+        }
+
+        // Screen management
+        function showScreen(screenId) {
+            // Hide all screens
+            const screens = document.querySelectorAll('[id$="-screen"]');
+            screens.forEach(screen => screen.classList.add('hidden'));
+            
+            // Show target screen
+            const targetScreen = document.getElementById(screenId);
+            if (targetScreen) {
+                targetScreen.classList.remove('hidden');
+                targetScreen.classList.add('fade-in');
+            }
+        }
+
+        function hideScreen(screenId) {
+            const screen = document.getElementById(screenId);
+            if (screen) {
+                screen.classList.add('hidden');
+            }
+        }
+
+        // Language selection
+        function selectLanguage(lang) {
+            currentLanguage = lang;
+            localStorage.setItem('tilkomek_language', lang);
+            updateLanguage();
+            showScreen('registration-screen');
+        }
+
+        // Update interface language
+        function updateLanguage() {
+            const t = translations[currentLanguage] || translations.en;
+            
+            // Update app title and welcome message
+            const titleElements = document.querySelectorAll('#app-title');
+            titleElements.forEach(el => el.textContent = t.appTitle);
+            
+            const messageElements = document.querySelectorAll('#welcome-message');
+            messageElements.forEach(el => el.textContent = t.welcomeMessage);
+            
+            // Update registration screen
+            const regTitle = document.querySelector('#registration-screen h2');
+            if (regTitle) regTitle.textContent = t.welcomeToTilkomek;
+            
+            const regSubtitle = document.querySelector('#registration-screen p');
+            if (regSubtitle) regSubtitle.textContent = t.setupProfile;
+            
+            // Update form labels
+            const labels = document.querySelectorAll('#registration-screen label');
+            if (labels[0]) labels[0].textContent = t.firstName;
+            if (labels[1]) labels[1].textContent = t.lastName;
+            if (labels[2]) labels[2].textContent = t.username;
+            if (labels[3]) labels[3].textContent = t.englishLevel;
+            
+            // Update placeholders
+            const inputs = document.querySelectorAll('#registration-screen input');
+            if (inputs[0]) inputs[0].placeholder = `${t.firstName.toLowerCase()}`;
+            if (inputs[1]) inputs[1].placeholder = `${t.lastName.toLowerCase()}`;
+            if (inputs[2]) inputs[2].placeholder = `${t.username.toLowerCase()}`;
+            
+            // Update select option
+            const selectOption = document.querySelector('#englishLevel option[value=""]');
+            if (selectOption) selectOption.textContent = t.selectLevel;
+            
+            // Update buttons
+            const levelTestBtn = document.querySelector('#registration-screen button[onclick="showLevelTest()"]');
+            if (levelTestBtn) levelTestBtn.textContent = t.dontKnowLevel;
+            
+            const createBtn = document.querySelector('#registration-form button[type="submit"]');
+            if (createBtn) createBtn.textContent = t.createProfile;
+            
+            // Update dashboard elements
+            const greetingEl = document.getElementById('user-greeting');
+            if (greetingEl && currentUser) {
+                greetingEl.textContent = currentLanguage === 'kz' ? `Сәлем, ${currentUser.name}!` : 
+                                       currentLanguage === 'ru' ? `Привет, ${currentUser.name}!` : 
+                                       `Hi, ${currentUser.name}!`;
+            }
+            
+            const readyEl = document.querySelector('#dashboard-screen .opacity-90');
+            if (readyEl) readyEl.textContent = t.readyToLearn;
+            
+            // Update menu cards
+            updateMenuCards(t);
+            
+            // Update navigation
+            updateNavigation(t);
+            
+            // Update screen headers
+            updateScreenHeaders(t);
+        }
+
+        function updateMenuCards(t) {
+            const cards = document.querySelectorAll('#dashboard-screen .grid .bg-white');
+            if (cards[0]) {
+                cards[0].querySelector('h3').textContent = t.aiChatBot;
+                cards[0].querySelector('p').textContent = t.practiceConversations;
+            }
+            if (cards[1]) {
+                cards[1].querySelector('h3').textContent = t.vocabulary;
+                cards[1].querySelector('p').textContent = t.learnNewWords;
+            }
+            if (cards[2]) {
+                cards[2].querySelector('h3').textContent = t.resources;
+                cards[2].querySelector('p').textContent = t.studyMaterials;
+            }
+            if (cards[3]) {
+                cards[3].querySelector('h3').textContent = t.motivation;
+                cards[3].querySelector('p').textContent = t.successStories;
+            }
+        }
+
+        function updateNavigation(t) {
+            const navButtons = document.querySelectorAll('#dashboard-screen .border-t button span.text-xs');
+            if (navButtons[0]) navButtons[0].textContent = t.home;
+            if (navButtons[1]) navButtons[1].textContent = t.chat;
+            if (navButtons[2]) navButtons[2].textContent = t.profile;
+            if (navButtons[3]) navButtons[3].textContent = t.settings;
+        }
+
+        function updateScreenHeaders(t) {
+            // Update screen titles
+            const screenTitles = {
+                'chatbot-screen': t.aiChatBot,
+                'vocabulary-screen': t.vocabularyTrainer,
+                'resources-screen': t.learningResources,
+                'motivation-screen': t.motivationalCorner,
+                'profile-screen': t.profile,
+                'settings-screen': t.settings
+            };
+            
+            Object.entries(screenTitles).forEach(([screenId, title]) => {
+                const titleEl = document.querySelector(`#${screenId} h2`);
+                if (titleEl) titleEl.textContent = title;
+            });
+            
+            // Update subtitles
+            const subtitles = {
+                'chatbot-screen': t.practiceConversations,
+                'vocabulary-screen': t.learnPractice,
+                'resources-screen': t.bestMaterials,
+                'motivation-screen': t.inspiration,
+                'profile-screen': t.yourProgress,
+                'settings-screen': t.customize
+            };
+            
+            Object.entries(subtitles).forEach(([screenId, subtitle]) => {
+                const subtitleEl = document.querySelector(`#${screenId} .opacity-90`);
+                if (subtitleEl) subtitleEl.textContent = subtitle;
+            });
+        }
+
+        // Registration
+        document.getElementById('registration-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const username = document.getElementById('username').value;
+            const level = document.getElementById('englishLevel').value;
+
+            if (!firstName || !lastName || !username || !level) {
+                showToast('Please fill in all fields', 'error');
+                return;
+            }
+
+            // Show loading
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Creating Profile...';
+            submitBtn.disabled = true;
+
+            // Create user data
+            const userData = {
+                id: Date.now().toString(),
+                type: 'user',
+                name: firstName,
+                surname: lastName,
+                username: username,
+                level: level,
+                xp: 0,
+                streak: 0,
+                words_learned: 0,
+                language: currentLanguage,
+                theme: 'light',
+                created_at: new Date().toISOString()
+            };
+
+            // Save to Data SDK
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(userData);
+                if (result.isOk) {
+                    currentUser = userData;
+                    showToast('Profile created successfully!', 'success');
+                    setTimeout(() => {
+                        showDashboard();
+                    }, 1000);
+                } else {
+                    showToast('Failed to create profile. Please try again.', 'error');
+                    submitBtn.textContent = originalText;
+                    submitBtn.disabled = false;
+                }
+            } else {
+                // Fallback to localStorage
+                currentUser = userData;
+                localStorage.setItem('tilkomek_user', JSON.stringify(userData));
+                showToast('Profile created successfully!', 'success');
+                setTimeout(() => {
+                    showDashboard();
+                }, 1000);
+            }
+        });
+
+        // Level test
+        function showLevelTest() {
+            testQuestionIndex = 0;
+            testScore = 0;
+            showScreen('level-test-screen');
+            loadTestQuestion();
+        }
+
+        function loadTestQuestion() {
+            const question = testQuestions[testQuestionIndex];
+            const progress = ((testQuestionIndex + 1) / testQuestions.length) * 100;
+            
+            document.getElementById('test-progress').style.width = progress + '%';
+            document.getElementById('current-question').textContent = testQuestionIndex + 1;
+            
+            document.querySelector('#test-question p').textContent = question.question;
+            
+            const options = document.querySelectorAll('#test-options button');
+            options.forEach((btn, index) => {
+                const optionLetter = String.fromCharCode(65 + index); // A, B, C, D
+                btn.innerHTML = `${optionLetter}) ${question.options[index]}`;
+                btn.onclick = () => selectTestAnswer(question.options[index]);
+            });
+        }
+
+        function selectTestAnswer(answer) {
+            const question = testQuestions[testQuestionIndex];
+            if (answer === question.correct) {
+                testScore++;
+            }
+            
+            testQuestionIndex++;
+            
+            if (testQuestionIndex < testQuestions.length) {
+                setTimeout(() => {
+                    loadTestQuestion();
+                }, 500);
+            } else {
+                // Test completed
+                const level = calculateLevel(testScore);
+                document.getElementById('englishLevel').value = level;
+                showToast(`Test completed! Your level is ${level}`, 'success');
+                showScreen('registration-screen');
+            }
+        }
+
+        function calculateLevel(score) {
+            if (score <= 1) return 'A1';
+            if (score <= 2) return 'A2';
+            if (score <= 3) return 'B1';
+            if (score <= 4) return 'B2';
+            return 'C1';
+        }
+
+        // Dashboard
+        function showDashboard() {
+            showScreen('dashboard-screen');
+            updateUserInterface();
+        }
+
+        function updateUserInterface() {
+            if (!currentUser) return;
+
+            // Update greeting
+            document.getElementById('user-greeting').textContent = `Hi, ${currentUser.name}!`;
+            
+            // Update stats
+            document.getElementById('user-level').textContent = currentUser.level;
+            document.getElementById('user-xp').textContent = currentUser.xp;
+            document.getElementById('user-streak').textContent = currentUser.streak;
+            document.getElementById('user-words').textContent = currentUser.words_learned;
+
+            // Update profile screen
+            document.getElementById('profile-name').textContent = `${currentUser.name} ${currentUser.surname}`;
+            document.getElementById('profile-username').textContent = `@${currentUser.username}`;
+            document.getElementById('profile-initials').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('profile-level').textContent = currentUser.level;
+            document.getElementById('profile-xp').textContent = currentUser.xp;
+            document.getElementById('profile-streak').textContent = currentUser.streak;
+            document.getElementById('profile-words').textContent = currentUser.words_learned;
+        }
+
+        // Navigation functions
+        function showChatBot() {
+            showScreen('chatbot-screen');
+            document.getElementById('chat-topics').classList.remove('hidden');
+            document.getElementById('chat-interface').classList.add('hidden');
+        }
+
+        function showVocabulary() {
+            showScreen('vocabulary-screen');
+            document.getElementById('vocab-game').classList.add('hidden');
+        }
+
+        function showResources() {
+            showScreen('resources-screen');
+        }
+
+        function showMotivation() {
+            showScreen('motivation-screen');
+        }
+
+        function showProfile() {
+            showScreen('profile-screen');
+            updateUserInterface();
+        }
+
+        function showSettings() {
+            showScreen('settings-screen');
+            document.getElementById('language-select').value = currentLanguage;
+        }
+
+        // Chat functionality
+        function startChat(topic) {
+            currentChatTopic = topic;
+            chatMessages = [];
+            
+            document.getElementById('chat-topics').classList.add('hidden');
+            document.getElementById('chat-interface').classList.remove('hidden');
+            
+            // Add initial bot message
+            const topicMessages = {
+                'school': "Hello! Let's practice talking about school. What's your favorite subject?",
+                'shop': "Hi there! Let's practice shopping conversations. What would you like to buy today?",
+                'airport': "Welcome! Let's practice airport situations. Are you traveling somewhere?",
+                'friends': "Hey! Let's practice making friends. Tell me about yourself!"
+            };
+            
+            addChatMessage('bot', topicMessages[topic] || "Hello! Let's start our conversation.");
+        }
+
+        function addChatMessage(sender, message) {
+            const messagesContainer = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `bubble flex ${sender === 'user' ? 'justify-end' : 'justify-start'}`;
+            
+            messageDiv.innerHTML = `
+                <div class="max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
+                    sender === 'user' 
+                        ? 'bg-blue-500 text-white' 
+                        : 'bg-gray-200 text-gray-800'
+                }">
+                    <p class="text-sm">${message}</p>
+                    ${sender === 'bot' ? '<button onclick="speakMessage(\'' + message + '\')" class="mt-1 text-xs opacity-70">🔊 Listen</button>' : ''}
+                </div>
+            `;
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            
+            chatMessages.push({ sender, message });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            addChatMessage('user', message);
+            input.value = '';
+            
+            // Simulate bot response
+            setTimeout(() => {
+                const responses = [
+                    "That's interesting! Can you tell me more about that?",
+                    "Great! How do you feel about that?",
+                    "I see. What would you do in that situation?",
+                    "Excellent! Can you give me an example?",
+                    "That sounds good. What's your opinion on this?"
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage('bot', randomResponse);
+            }, 1000);
+        }
+
+        function getHint() {
+            const hints = [
+                "Try using 'I think...' to express your opinion",
+                "You can say 'In my experience...' to share personal stories",
+                "Use 'What about you?' to ask questions back",
+                "Try 'That reminds me of...' to connect ideas"
+            ];
+            
+            const randomHint = hints[Math.floor(Math.random() * hints.length)];
+            showToast(randomHint, 'info');
+        }
+
+        function nextQuestion() {
+            const questions = {
+                'school': [
+                    "What's your favorite subject and why?",
+                    "How do you usually prepare for exams?",
+                    "Tell me about your teachers.",
+                    "What activities do you do after school?"
+                ],
+                'shop': [
+                    "What size do you need?",
+                    "How would you like to pay?",
+                    "Do you have this in a different color?",
+                    "Can I try this on?"
+                ]
+            };
+            
+            const topicQuestions = questions[currentChatTopic] || ["What do you think about this topic?"];
+            const randomQuestion = topicQuestions[Math.floor(Math.random() * topicQuestions.length)];
+            
+            addChatMessage('bot', randomQuestion);
+        }
+
+        function endChat() {
+            // Award XP for completing chat
+            if (currentUser && chatMessages.length > 2) {
+                currentUser.xp += 10;
+                updateUserProgress();
+                showToast('Great conversation! +10 XP earned', 'success');
+            }
+            
+            showChatBot();
+        }
+
+        function speakMessage(message) {
+            // Text-to-speech functionality (if supported)
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(message);
+                utterance.lang = 'en-US';
+                speechSynthesis.speak(utterance);
+            } else {
+                showToast('Text-to-speech not supported in this browser', 'info');
+            }
+        }
+
+        // Vocabulary games
+        function startFlashcards() {
+            document.getElementById('vocab-game').classList.remove('hidden');
+            loadFlashcard();
+        }
+
+        function loadFlashcard() {
+            const word = vocabularyWords[Math.floor(Math.random() * vocabularyWords.length)];
+            
+            document.getElementById('game-content').innerHTML = `
+                <div class="bg-white border-2 border-gray-200 rounded-xl p-8 mb-6">
+                    <div class="text-3xl font-bold text-blue-600 mb-4">${word.word}</div>
+                    <div class="text-gray-600 mb-4">${word.example}</div>
+                    <button onclick="showTranslation('${word.translation}')" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600">
+                        Show Translation
+                    </button>
+                </div>
+                <div class="flex space-x-4">
+                    <button onclick="loadFlashcard()" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600">
+                        ✓ I know this
+                    </button>
+                    <button onclick="loadFlashcard()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600">
+                        ✗ Study more
+                    </button>
+                    <button onclick="showVocabulary()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                        Back
+                    </button>
+                </div>
+            `;
+        }
+
+        function showTranslation(translation) {
+            const translationDiv = document.createElement('div');
+            translationDiv.className = 'text-xl font-semibold text-green-600 mt-2';
+            translationDiv.textContent = translation;
+            
+            const cardContent = document.querySelector('#game-content .bg-white');
+            cardContent.appendChild(translationDiv);
+        }
+
+        function startMatching() {
+            document.getElementById('vocab-game').classList.remove('hidden');
+            loadMatchingGame();
+        }
+
+        function loadMatchingGame() {
+            const gameWords = vocabularyWords.slice(0, 4);
+            let selectedCards = [];
+            let matches = 0;
+            
+            const shuffledOptions = [...gameWords.map(w => w.word), ...gameWords.map(w => w.translation)]
+                .sort(() => Math.random() - 0.5);
+            
+            document.getElementById('game-content').innerHTML = `
+                <h3 class="text-lg font-semibold mb-4">Match words with their translations</h3>
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    ${shuffledOptions.map((option, index) => `
+                        <button onclick="selectCard(${index}, '${option}')" 
+                                class="card-option p-4 border-2 border-gray-200 rounded-lg hover:border-blue-400 transition-colors">
+                            ${option}
+                        </button>
+                    `).join('')}
+                </div>
+                <button onclick="showVocabulary()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                    Back
+                </button>
+            `;
+        }
+
+        function selectCard(index, value) {
+            const card = document.querySelectorAll('.card-option')[index];
+            
+            if (card.classList.contains('selected')) return;
+            
+            card.classList.add('selected', 'bg-blue-100', 'border-blue-400');
+            
+            // Simple matching logic (this is a basic implementation)
+            setTimeout(() => {
+                showConfetti();
+                if (currentUser) {
+                    currentUser.xp += 5;
+                    currentUser.words_learned += 1;
+                    updateUserProgress();
+                }
+                showToast('Great match! +5 XP', 'success');
+            }, 500);
+        }
+
+        function startTyping() {
+            document.getElementById('vocab-game').classList.remove('hidden');
+            loadTypingGame();
+        }
+
+        function loadTypingGame() {
+            const word = vocabularyWords[Math.floor(Math.random() * vocabularyWords.length)];
+            
+            document.getElementById('game-content').innerHTML = `
+                <div class="bg-white border-2 border-gray-200 rounded-xl p-6 mb-6">
+                    <h3 class="text-lg font-semibold mb-4">Type the English word for:</h3>
+                    <div class="text-2xl font-bold text-blue-600 mb-4">${word.translation}</div>
+                    <div class="text-gray-600 mb-4">"${word.example}"</div>
+                    <input type="text" id="typing-input" class="w-full p-3 border border-gray-300 rounded-lg mb-4" 
+                           placeholder="Type the English word...">
+                    <button onclick="checkTyping('${word.word}')" class="bg-blue-500 text-white px-6 py-2 rounded-lg hover:bg-blue-600">
+                        Check Answer
+                    </button>
+                </div>
+                <button onclick="showVocabulary()" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600">
+                    Back
+                </button>
+            `;
+            
+            document.getElementById('typing-input').focus();
+        }
+
+        function checkTyping(correctAnswer) {
+            const userAnswer = document.getElementById('typing-input').value.trim().toLowerCase();
+            const isCorrect = userAnswer === correctAnswer.toLowerCase();
+            
+            if (isCorrect) {
+                showConfetti();
+                if (currentUser) {
+                    currentUser.xp += 10;
+                    currentUser.words_learned += 1;
+                    updateUserProgress();
+                }
+                showToast('Correct! +10 XP', 'success');
+                setTimeout(() => {
+                    loadTypingGame();
+                }, 1500);
+            } else {
+                showToast(`Incorrect. The answer is: ${correctAnswer}`, 'error');
+                document.getElementById('typing-input').value = '';
+            }
+        }
+
+        // Settings functions
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            localStorage.setItem('tilkomek_theme', currentTheme);
+            
+            const toggle = document.getElementById('theme-toggle');
+            const slider = toggle.querySelector('div');
+            
+            if (currentTheme === 'dark') {
+                toggle.classList.add('bg-blue-500');
+                toggle.classList.remove('bg-gray-300');
+                slider.classList.add('translate-x-6');
+                document.body.classList.add('dark');
+            } else {
+                toggle.classList.remove('bg-blue-500');
+                toggle.classList.add('bg-gray-300');
+                slider.classList.remove('translate-x-6');
+                document.body.classList.remove('dark');
+            }
+        }
+
+        function changeLanguage() {
+            const newLanguage = document.getElementById('language-select').value;
+            currentLanguage = newLanguage;
+            localStorage.setItem('tilkomek_language', newLanguage);
+            updateLanguage();
+            const message = currentLanguage === 'kz' ? 'Тіл сәтті өзгертілді' : 
+                           currentLanguage === 'ru' ? 'Язык успешно изменен' : 
+                           'Language changed successfully';
+            showToast(message, 'success');
+        }
+
+        async function clearAllData() {
+            if (confirm('Are you sure you want to delete all your data? This cannot be undone.')) {
+                // Clear from Data SDK
+                if (window.dataSdk && currentUser) {
+                    const result = await window.dataSdk.delete(currentUser);
+                    if (result.isOk) {
+                        showToast('All data cleared successfully', 'success');
+                    }
+                }
+                
+                // Clear localStorage
+                localStorage.removeItem('tilkomek_user');
+                localStorage.removeItem('tilkomek_language');
+                localStorage.removeItem('tilkomek_theme');
+                
+                currentUser = null;
+                
+                setTimeout(() => {
+                    showScreen('language-screen');
+                }, 1000);
+            }
+        }
+
+        // Article functions
+        function readArticle(articleId) {
+            const article = articles[articleId];
+            if (!article) return;
+            
+            currentArticle = articleId;
+            
+            // Update article screen
+            document.getElementById('article-title').textContent = article.title;
+            document.getElementById('article-content').innerHTML = article.content;
+            
+            // Update like button
+            const likeBtn = document.getElementById('article-like-btn');
+            likeBtn.innerHTML = `❤️ ${article.likes}`;
+            
+            // Show article screen
+            showScreen('article-screen');
+        }
+
+        function likeArticle(button, initialLikes) {
+            // Get current likes from button text
+            const currentLikes = parseInt(button.textContent.match(/\d+/)[0]);
+            const newLikes = currentLikes + 1;
+            
+            // Update button
+            button.innerHTML = `❤️ ${newLikes}`;
+            button.classList.add('animate-pulse');
+            
+            // Show heart animation
+            showHeartAnimation(button);
+            
+            // Remove animation after a short delay
+            setTimeout(() => {
+                button.classList.remove('animate-pulse');
+            }, 500);
+        }
+
+        function likeCurrentArticle() {
+            if (!currentArticle) return;
+            
+            const article = articles[currentArticle];
+            article.likes += 1;
+            
+            const likeBtn = document.getElementById('article-like-btn');
+            likeBtn.innerHTML = `❤️ ${article.likes}`;
+            likeBtn.classList.add('animate-pulse');
+            
+            showHeartAnimation(likeBtn);
+            showToast('Article liked! ❤️', 'success');
+            
+            setTimeout(() => {
+                likeBtn.classList.remove('animate-pulse');
+            }, 500);
+        }
+
+        function showHeartAnimation(element) {
+            const heart = document.createElement('div');
+            heart.className = 'fixed pointer-events-none z-50 text-2xl animate-bounce';
+            heart.textContent = '❤️';
+            
+            const rect = element.getBoundingClientRect();
+            heart.style.left = rect.left + 'px';
+            heart.style.top = rect.top + 'px';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 1000);
+        }
+
+        // Utility functions
+        function loadUserData() {
+            // Try to load from localStorage first
+            const savedUser = localStorage.getItem('tilkomek_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+            }
+            
+            const savedLanguage = localStorage.getItem('tilkomek_language');
+            if (savedLanguage) {
+                currentLanguage = savedLanguage;
+            }
+            
+            const savedTheme = localStorage.getItem('tilkomek_theme');
+            if (savedTheme) {
+                currentTheme = savedTheme;
+            }
+        }
+
+        async function updateUserProgress() {
+            if (!currentUser) return;
+            
+            // Update in Data SDK
+            if (window.dataSdk) {
+                const result = await window.dataSdk.update(currentUser);
+                if (!result.isOk) {
+                    console.error('Failed to update user progress');
+                }
+            }
+            
+            // Update in localStorage as backup
+            localStorage.setItem('tilkomek_user', JSON.stringify(currentUser));
+            
+            // Update UI
+            updateUserInterface();
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 left-1/2 transform -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-white font-medium ${
+                type === 'success' ? 'bg-green-500' : 
+                type === 'error' ? 'bg-red-500' : 
+                'bg-blue-500'
+            }`;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        function showConfetti() {
+            const confetti = document.createElement('div');
+            confetti.className = 'fixed inset-0 pointer-events-none z-50';
+            confetti.innerHTML = `
+                <div class="confetti absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-4xl">
+                    ✨🎉⭐🌟✨
+                </div>
+            `;
+            
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => {
+                confetti.remove();
+            }, 1000);
+        }
+
+        // Event listeners
+        document.getElementById('chat-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9947a04a7356e4c3',t:'MTc2MTQ1NzMwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
